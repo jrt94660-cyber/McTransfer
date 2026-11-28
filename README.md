@@ -1,4 +1,4 @@
-# McTransfer 1.1.15
+# McTransfer 1.1.16
 
 Paper plugin for direct native server transfers (no proxy required), server selector GUI, cached destination status polling, PlaceholderAPI placeholders, and a customizable multiplayer server-list MOTD.
 
