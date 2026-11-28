@@ -1,26 +1,34 @@
-# McTransfer 1.1.14
+# McTransfer 1.1.15
 
-Paper plugin for direct native transfers (no proxy required) with a PlaceholderAPI online-player-count placeholder.
+Paper plugin for direct native server transfers (no proxy required), server selector GUI, cached destination status polling, PlaceholderAPI placeholders, and a customizable multiplayer server-list MOTD.
 
 ## Requirements
 - Paper-compatible server, Java 21.
-- PlaceholderAPI for online-player placeholders.
-- Geyser-Spigot on the source server for Bedrock player detection.
+- PlaceholderAPI is optional and only required for PlaceholderAPI placeholders.
+- Geyser-Spigot or Geyser is optional and used for Bedrock player detection.
 
 ## Transfers
-Use `/transfer <server-key>`. The default destination key is `economy`: `/transfer economy`.
+Use `/transfer <server-key>`. The configured destination keys are listed under `servers:`.
+
+## Multiplayer server-list MOTD
+McTransfer can replace the server-list MOTD shown in the Minecraft Multiplayer screen. Configure `server-list.motd.line1`, `line2`, and `line3` in `config.yml`. It supports legacy `&` colors, `<color:#RRGGBB>`, `<gradient:#RRGGBB:#RRGGBB>text</gradient>`, `<b>...</b>`, and ignores MiniMOTD shadow tags.
+
+Per-server placeholders use the server key:
+- `<server_economy_name>`
+- `<server_economy_online>`
+- `<server_economy_max>`
+- `<server_economy_status>`
+
+Global placeholders: `<online_players>` and `<max_players>`. Set `server-list.use-aggregate-player-count: true` to show the combined online count of configured, enabled destinations in the multiplayer player-count field. The displayed maximum is controlled by `server-list.max-players`.
+
+Destination status is polled asynchronously and cached (30 seconds by default), so incoming server-list pings do not wait for remote servers. Configure Java ping addresses under each destination's `java.host` and `java.port`. The status line uses cached ping results; an unreachable destination displays 0 players and Offline.
 
 ## PlaceholderAPI
-Format: `%mctransfer_<server-key>_players%`
-For the default destination: `%mctransfer_economy_players%` returns only the online count, or `0` if status ping is unavailable. Compatible with MiniMOTD, FancyHolograms, FancyNpcs, and any PAPI-compatible plugin.
+Format: `%mctransfer_<server-key>_players%`. Example: `%mctransfer_economy_players%`.
 
-## Servers
-Up to 5 destination entries under `servers:`. Default economy endpoint template: `play.yourserver.net:19132` (change this to your server's address and port). Status updates every 30 seconds by default (`status.refresh-seconds`).
+## Server selector
+Players receive a glowing paper in hotbar slot 5. Right-click it to open the server selector GUI, then click an enabled destination to transfer. Up to five destination servers are supported.
 
 ## Commands
 - `/transfer <server-key>`
 - `/transfer reload` (permission `mctransfer.admin`)
-
-
-## Server Selector GUI
-Players receive a glowing paper in the center hotbar slot (slot 5). Right-click the paper to open the server selector GUI. Click any enabled destination to transfer. Local block-target teleporting has been removed.
