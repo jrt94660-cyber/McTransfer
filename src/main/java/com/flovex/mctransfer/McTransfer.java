@@ -217,7 +217,8 @@ public final class McTransfer extends JavaPlugin implements TabExecutor, Listene
         if (!getConfig().getBoolean("server-list.enabled", true)) return;
         String line1 = getConfig().getString("server-list.motd.line1", "&b&lMANILA MC");
         String line2 = getConfig().getString("server-list.motd.line2", "&fJoin Discord for updates");
-        String combined = applyStatusPlaceholders(line1 + "\\n" + line2);
+        String line3 = getConfig().getString("server-list.motd.line3", "");
+        String combined = applyStatusPlaceholders(line1 + "\\n" + line2 + (line3.isBlank() ? "" : "\\n" + line3));
         combined = combined.replace("<online_players>", String.valueOf(getTotalOnlinePlayers()))
                 .replace("<max_players>", String.valueOf(getTotalMaxPlayers()));
         event.setMotd(renderMotd(combined));
