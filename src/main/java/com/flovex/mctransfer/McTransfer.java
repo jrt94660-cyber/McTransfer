@@ -34,7 +34,7 @@ import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
-import io.papermc.paper.dialog.ClickCallback;
+import net.kyori.adventure.text.event.ClickCallback;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
