@@ -28,8 +28,9 @@ import org.bukkit.FluidCollisionMode;
 import org.bukkit.plugin.java.JavaPlugin;
 import io.papermc.paper.dialog.Dialog;
 import io.papermc.paper.registry.data.dialog.ActionButton;
-import io.papermc.paper.registry.data.dialog.DialogAction;
+import io.papermc.paper.registry.data.dialog.action.DialogAction;
 import io.papermc.paper.registry.data.dialog.DialogBase;
+import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -451,7 +452,7 @@ public final class McTransfer extends JavaPlugin implements TabExecutor, Listene
         Dialog dialog = Dialog.create(builder -> builder.empty()
                 .base(DialogBase.builder(title)
                         .canCloseWithEscape(true)
-                        .body(List.of(io.papermc.paper.registry.data.dialog.DialogBody.plainMessage(
+                        .body(List.of(DialogBody.plainMessage(
                                 Component.text("Choose a server to connect to."))))
                         .build())
                 .type(DialogType.multiAction(buttons, null, 1)));
