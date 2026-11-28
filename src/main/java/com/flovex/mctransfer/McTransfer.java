@@ -26,6 +26,14 @@ import org.bukkit.block.Block;
 import org.bukkit.Location;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.plugin.java.JavaPlugin;
+import io.papermc.paper.dialog.Dialog;
+import io.papermc.paper.registry.data.dialog.ActionButton;
+import io.papermc.paper.registry.data.dialog.DialogAction;
+import io.papermc.paper.registry.data.dialog.DialogBase;
+import io.papermc.paper.registry.data.dialog.type.DialogType;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.text.event.ClickCallback;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
@@ -354,7 +362,9 @@ public final class McTransfer extends JavaPlugin implements TabExecutor, Listene
         if (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         if (!isSelectorPaper(event.getItem())) return;
         event.setCancelled(true);
-        openServerMenu(event.getPlayer());
+        Player player = event.getPlayer();
+        if (isBedrockPlayer(player)) openServerMenu(player);
+        else openJavaServerDialog(player);
     }
 
     @EventHandler
@@ -391,6 +401,61 @@ public final class McTransfer extends JavaPlugin implements TabExecutor, Listene
     @EventHandler
     public void onMenuDrag(InventoryDragEvent event) {
         if (isServerMenu(event.getView())) event.setCancelled(true);
+    }
+
+    private void openJavaServerDialog(Player player) {
+        var section = getConfig().getConfigurationSection("servers");
+        if (section == null || section.getKeys(false).isEmpty()) {
+            player.sendMessage(ChatColor.RED + "No transfer destinations are configured.");
+            return;
+        }
+
+        List<ActionButton> buttons = new ArrayList<>();
+        for (String key : section.getKeys(false)) {
+            String base = "servers." + key;
+            if (!getConfig().getBoolean(base + ".enabled", true)) continue;
+
+            String displayName = getConfig().getString(base + ".display-name", key);
+            ServerStatus status = getStatus(key);
+            String statusLine = status.online()
+                    ? "Online: " + status.players() + "/" + status.maxPlayers()
+                    : "Offline";
+            Component label = LegacyComponentSerializer.legacyAmpersand().deserialize(displayName);
+            Component tooltip = Component.text(statusLine + " • Click to connect");
+
+            buttons.add(ActionButton.builder(label)
+                    .tooltip(tooltip)
+                    .width(200)
+                    .action(DialogAction.customClick((view, audience) -> {
+                        if (!(audience instanceof Player targetPlayer)) return;
+                        String destinationPath = "servers." + key;
+                        String host = getConfig().getString(destinationPath + ".java.host", "").trim();
+                        int port = getConfig().getInt(destinationPath + ".java.port", -1);
+                        String name = getConfig().getString(destinationPath + ".display-name", key);
+                        if (host.isBlank() || port < 1 || port > 65535) {
+                            send(targetPlayer, "transfer-failed");
+                            return;
+                        }
+                        transfer(targetPlayer, name, host, port);
+                    }, ClickCallback.Options.builder().uses(1).build()))
+                    .build());
+        }
+
+        if (buttons.isEmpty()) {
+            player.sendMessage(ChatColor.RED + "No enabled transfer destinations are configured.");
+            return;
+        }
+
+        Component title = LegacyComponentSerializer.legacyAmpersand()
+                .deserialize(getConfig().getString("menu.dialog-title", "&8Select a Server"));
+        Dialog dialog = Dialog.create(builder -> builder.empty()
+                .base(DialogBase.builder(title)
+                        .canCloseWithEscape(true)
+                        .body(List.of(io.papermc.paper.registry.data.dialog.DialogBody.plainMessage(
+                                Component.text("Choose a server to connect to."))))
+                        .build())
+                .type(DialogType.multiAction(buttons, null, 1)));
+        player.showDialog(dialog);
     }
 
     private void openServerMenu(Player player) {
