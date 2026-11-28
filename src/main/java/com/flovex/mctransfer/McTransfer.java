@@ -21,6 +21,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.server.ServerListPingEvent;
 import org.bukkit.block.Block;
 import org.bukkit.Location;
 import org.bukkit.FluidCollisionMode;
@@ -210,6 +211,107 @@ public final class McTransfer extends JavaPlugin implements TabExecutor, Listene
         static ServerStatus offline() { return new ServerStatus(false, 0, 0); }
     }
 
+
+    @EventHandler
+    public void onServerListPing(ServerListPingEvent event) {
+        if (!getConfig().getBoolean("server-list.enabled", true)) return;
+        String line1 = getConfig().getString("server-list.motd.line1", "&b&lMANILA MC");
+        String line2 = getConfig().getString("server-list.motd.line2", "&fJoin Discord for updates");
+        String combined = applyStatusPlaceholders(line1 + "\\n" + line2);
+        combined = combined.replace("<online_players>", String.valueOf(getTotalOnlinePlayers()))
+                .replace("<max_players>", String.valueOf(getTotalMaxPlayers()));
+        event.setMotd(renderMotd(combined));
+        event.setMaxPlayers(getConfig().getInt("server-list.max-players", 1000));
+        if (getConfig().getBoolean("server-list.use-aggregate-player-count", true)) {
+            event.setNumPlayers(getTotalOnlinePlayers());
+        }
+    }
+
+    private String applyStatusPlaceholders(String text) {
+        var section = getConfig().getConfigurationSection("servers");
+        if (section == null) return text;
+        for (String key : section.getKeys(false)) {
+            ServerStatus status = getStatus(key);
+            String token = "<server_" + key.toLowerCase(Locale.ROOT) + "_";
+            text = text.replace(token + "online>", status.online() ? String.valueOf(status.players()) : "0")
+                    .replace(token + "max>", status.online() ? String.valueOf(status.maxPlayers()) : "0")
+                    .replace(token + "status>", status.online() ? "Online" : "Offline")
+                    .replace(token + "name>", ChatColor.stripColor(ChatColor.translateAlternateColorCodes('&',
+                            getConfig().getString("servers." + key + ".display-name", key))));
+        }
+        return text;
+    }
+
+    private int getTotalOnlinePlayers() {
+        int total = 0;
+        var section = getConfig().getConfigurationSection("servers");
+        if (section != null) for (String key : section.getKeys(false)) {
+            if (getConfig().getBoolean("servers." + key + ".enabled", true)) {
+                ServerStatus status = getStatus(key);
+                if (status.online()) total += status.players();
+            }
+        }
+        return total;
+    }
+
+    private int getTotalMaxPlayers() {
+        int total = 0;
+        var section = getConfig().getConfigurationSection("servers");
+        if (section != null) for (String key : section.getKeys(false)) {
+            if (getConfig().getBoolean("servers." + key + ".enabled", true)) {
+                ServerStatus status = getStatus(key);
+                if (status.online()) total += status.maxPlayers();
+            }
+        }
+        return total;
+    }
+
+    private String renderMotd(String input) {
+        Matcher gradient = Pattern.compile("(?is)<gradient:(#[0-9a-f]{6}):(#[0-9a-f]{6})>(.*?)</gradient>").matcher(input);
+        StringBuffer result = new StringBuffer();
+        while (gradient.find()) {
+            String replacement = applyGradient(gradient.group(3), gradient.group(1), gradient.group(2));
+            gradient.appendReplacement(result, Matcher.quoteReplacement(replacement));
+        }
+        gradient.appendTail(result);
+        String text = result.toString()
+                .replaceAll("(?i)<shadow:[^>]*>", "")
+                .replaceAll("(?i)</shadow>", "")
+                .replace("<b>", "§l").replace("</b>", "§r");
+        Matcher colors = Pattern.compile("(?i)<color:(#[0-9a-f]{6})>").matcher(text);
+        result = new StringBuffer();
+        while (colors.find()) colors.appendReplacement(result, Matcher.quoteReplacement(hexColor(colors.group(1))));
+        colors.appendTail(result);
+        return ChatColor.translateAlternateColorCodes('&', result.toString());
+    }
+
+    private String applyGradient(String text, String start, String end) {
+        int[] a = hexRgb(start), b = hexRgb(end);
+        int count = text.codePointCount(0, text.length());
+        if (count == 0) return "";
+        StringBuilder out = new StringBuilder();
+        for (int i = 0, offset = 0; i < count; i++) {
+            int cp = text.codePointAt(offset);
+            offset += Character.charCount(cp);
+            double t = count == 1 ? 0 : (double) i / (count - 1);
+            int r = (int) Math.round(a[0] + (b[0] - a[0]) * t);
+            int g = (int) Math.round(a[1] + (b[1] - a[1]) * t);
+            int bl = (int) Math.round(a[2] + (b[2] - a[2]) * t);
+            out.append(hexColor(String.format("#%02X%02X%02X", r, g, bl))).appendCodePoint(cp);
+        }
+        return out.toString();
+    }
+
+    private int[] hexRgb(String hex) {
+        return new int[] { Integer.parseInt(hex.substring(1, 3), 16),
+                Integer.parseInt(hex.substring(3, 5), 16), Integer.parseInt(hex.substring(5, 7), 16) };
+    }
+
+    private String hexColor(String hex) {
+        String value = hex.substring(1);
+        return "§x§" + value.charAt(0) + "§" + value.charAt(1) + "§" + value.charAt(2)
+                + "§" + value.charAt(3) + "§" + value.charAt(4) + "§" + value.charAt(5);
+    }
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
