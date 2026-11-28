@@ -1,4 +1,4 @@
-# McTransfer 1.1.14
+# McTransfer 1.1.15
 messages:
   prefix: "&8[&bMcTransfer&8] "
   no-permission: "&cYou don't have permission to use this command."
@@ -9,24 +9,38 @@ messages:
   transfer-failed: "&cCould not start the transfer. Check the destination settings."
   reloaded: "&aConfiguration reloaded."
 
-# Player count placeholder requires PlaceholderAPI.
-# Use: %mctransfer_<server-key>_players%
-# Example: %mctransfer_economy_players% returns only the online count.
-# You may configure up to 5 servers total. Keep server keys short, without underscores.
+# Custom multiplayer server-list ping response (MiniMOTD-style formatting).
+# Supported tags: <color:#RRGGBB>, <gradient:#RRGGBB:#RRGGBB>text</gradient>,
+# <shadow:...> (ignored), <b>...</b>, and legacy & color codes.
+# Per-server placeholders: <server_KEY_name>, <server_KEY_online>,
+# <server_KEY_max>, <server_KEY_status>. Also: <online_players>, <max_players>.
+server-list:
+  enabled: true
+  max-players: 1000
+  use-aggregate-player-count: true
+  motd:
+    line1: "                       <color:#00B2FF><shadow:#030303:1>🌊</shadow></color><b><color:#00B2FF><shadow:#030303:1> MANILA MC</shadow></color></b> <color:#00B2FF><shadow:#030303:1>🌊</shadow></color>"
+    line2: "          <b><color:#FFFFFF><shadow:#030303:1>☠</shadow></color> <gradient:#FF008A:#DE22FD><shadow:#030303:1>JOIN DISCORD FOR UPDATES</shadow></gradient> <color:#FFFFFF><shadow:#030303:1>☠</shadow></color></b>"
+    line3: "&bEconomy: &f<server_economy_online>&7/&f<server_economy_max> &8| &bStatus: &f<server_economy_status>"
+
+# Status polling is asynchronous and cached; server-list pings never wait for remote servers.
+status:
+  refresh-seconds: 30
+  connect-timeout-ms: 1800
+  read-timeout-ms: 1800
+
+# PlaceholderAPI: %mctransfer_<server-key>_players%
+# Up to 5 configured servers. Keep keys short and without underscores.
 menu:
-  title: "&8Server Selector Paper Paper"
-  paper-name: "&b&lServer Selector Paper Paper"
+  title: "&8Server Selector"
+  paper-name: "&b&lServer Selector"
   paper-lore:
     - "&7Right-click the paper to open server selector."
     - "&7Click a server to transfer."
 
-status:
-  refresh-seconds: 30
-
 servers:
-  # Default destination: economy
   economy:
-    enabled: true # Set false to hide this server from the selector and disable transfers to it.
+    enabled: true
     display-name: "&b&lEconomy"
     menu-item: "GOLD_INGOT"
     java:
@@ -38,34 +52,14 @@ servers:
 
   # Add up to 4 more entries. Copy this example and replace the key/address/port.
   # server2:
-#   display-name: "&a&lSurvival"
-#   menu-item: "GRASS_BLOCK"
+  #   enabled: true
+  #   display-name: "&a&lSurvival"
+  #   menu-item: "GRASS_BLOCK"
   #   java:
   #     host: "your-second-server.example"
   #     port: 25565
   #   bedrock:
   #     host: "your-second-server.example"
-  #     port: 19132
-  # server3:
-  #   java:
-  #     host: "your-third-server.example"
-  #     port: 25565
-  #   bedrock:
-  #     host: "your-third-server.example"
-  #     port: 19132
-  # server4:
-  #   java:
-  #     host: "your-fourth-server.example"
-  #     port: 25565
-  #   bedrock:
-  #     host: "your-fourth-server.example"
-  #     port: 19132
-  # server5:
-  #   java:
-  #     host: "your-fifth-server.example"
-  #     port: 25565
-  #   bedrock:
-  #     host: "your-fifth-server.example"
   #     port: 19132
 
 allow-direct-java-addresses: false
