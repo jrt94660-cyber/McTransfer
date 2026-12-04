@@ -1,4 +1,4 @@
-# McTransfer 1.1.18
+# McTransfer 1.1.19
 
 Paper plugin for direct native server transfers (no proxy required), server selector GUI, cached destination status polling, PlaceholderAPI placeholders, and a customizable multiplayer server-list MOTD, including aggregate player counts through Paper's extended ping event.
 
@@ -11,7 +11,7 @@ Paper plugin for direct native server transfers (no proxy required), server sele
 Use `/transfer <server-key>`. The configured destination keys are listed under `servers:`.
 
 ## Multiplayer server-list MOTD
-McTransfer can replace the server-list MOTD shown in the Minecraft Multiplayer screen. Configure `server-list.motd.line1`, `line2`, and `line3` in `config.yml`. It supports legacy `&` colors, `<color:#RRGGBB>`, `<gradient:#RRGGBB:#RRGGBB>text</gradient>`, `<b>...</b>`, and ignores MiniMOTD shadow tags.
+McTransfer can replace the server-list MOTD shown in the Minecraft Multiplayer screen. Configure `server-list.motd.line1`, `line2`, and `line3` in `config.yml`. It supports legacy `&` colors, `<color:#RRGGBB>`, `<gradient:#RRGGBB:#RRGGBB>text</gradient>`, `<b>...</b>` or `<bold>...</bold>`, and ignores MiniMOTD shadow tags.
 
 Per-server placeholders use the server key:
 - `<server_economy_name>`
