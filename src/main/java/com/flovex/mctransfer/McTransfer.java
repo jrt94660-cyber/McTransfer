@@ -365,8 +365,10 @@ public final class McTransfer extends JavaPlugin implements TabExecutor, Listene
         if (!isSelectorPaper(event.getItem())) return;
         event.setCancelled(true);
         Player player = event.getPlayer();
-        if (isBedrockPlayer(player)) openServerMenu(player);
-        else openJavaServerDialog(player);
+        // Dialog packets are not understood by older Java clients. Unknown protocol
+        // versions are treated conservatively and receive the inventory GUI.
+        if (supportsNativeDialogs(player)) openJavaServerDialog(player);
+        else openServerMenu(player);
     }
 
     @EventHandler
@@ -403,6 +405,23 @@ public final class McTransfer extends JavaPlugin implements TabExecutor, Listene
     @EventHandler
     public void onMenuDrag(InventoryDragEvent event) {
         if (isServerMenu(event.getView())) event.setCancelled(true);
+    }
+
+    private boolean supportsNativeDialogs(Player player) {
+        if (isBedrockPlayer(player)) return false;
+        int minimumProtocol = Math.max(0, getConfig().getInt("menu.dialog-min-protocol", 772));
+        try {
+            // Paper exposes the connecting client's protocol through NetworkClient.
+            Method getProtocolVersion = player.getClass().getMethod("getProtocolVersion");
+            Object result = getProtocolVersion.invoke(player);
+            if (!(result instanceof Number number)) return false;
+            int protocolVersion = number.intValue();
+            return protocolVersion >= minimumProtocol;
+        } catch (ReflectiveOperationException | LinkageError exception) {
+            getLogger().fine("Could not determine protocol version for " + player.getName()
+                    + "; using the chest GUI.");
+            return false;
+        }
     }
 
     private void openJavaServerDialog(Player player) {
