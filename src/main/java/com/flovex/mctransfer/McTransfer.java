@@ -288,7 +288,8 @@ public final class McTransfer extends JavaPlugin implements TabExecutor, Listene
                 .replaceAll("(?i)<shadow:[^>]*>", "")
                 .replaceAll("(?i)</shadow>", "")
                 .replaceAll("(?i)</color>", "")
-                .replace("<b>", "§l").replace("</b>", "§r");
+                .replaceAll("(?i)<(?:b|bold)>", "§l")
+                .replaceAll("(?i)</(?:b|bold)>", "§r");
         Matcher colors = Pattern.compile("(?i)<color:(#[0-9a-f]{6})>").matcher(text);
         result = new StringBuffer();
         while (colors.find()) colors.appendReplacement(result, Matcher.quoteReplacement(hexColor(colors.group(1))));
