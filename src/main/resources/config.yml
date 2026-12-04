@@ -1,4 +1,4 @@
-# McTransfer 1.1.17
+# McTransfer 1.1.19
 messages:
   prefix: "&8[&bMcTransfer&8] "
   no-permission: "&cYou don't have permission to use this command."
@@ -11,7 +11,7 @@ messages:
 
 # Custom multiplayer server-list ping response (MiniMOTD-style formatting).
 # Supported tags: <color:#RRGGBB>, <gradient:#RRGGBB:#RRGGBB>text</gradient>,
-# <shadow:...> (ignored), <b>...</b>, and legacy & color codes.
+# <shadow:...> (ignored), <b>...</b>, <bold>...</bold>, and legacy & color codes.
 # Per-server placeholders: <server_KEY_name>, <server_KEY_online>,
 # <server_KEY_max>, <server_KEY_status>. Also: <online_players>, <max_players>.
 server-list:
@@ -19,9 +19,9 @@ server-list:
   max-players: 1000
   use-aggregate-player-count: true
   motd:
-    line1: "                       <color:#00B2FF><shadow:#030303:1>🌊</shadow></color><b><color:#00B2FF><shadow:#030303:1> MANILA MC</shadow></color></b> <color:#00B2FF><shadow:#030303:1>🌊</shadow></color>"
-    line2: "          <b><color:#FFFFFF><shadow:#030303:1>☠</shadow></color> <gradient:#FF008A:#DE22FD><shadow:#030303:1>JOIN DISCORD FOR UPDATES</shadow></gradient> <color:#FFFFFF><shadow:#030303:1>☠</shadow></color></b>"
-    line3: "&bEconomy: &f<server_economy_online>&7/&f<server_economy_max> &8| &bStatus: &f<server_economy_status>"
+    line1: "        </shadow></color><b><color:#4498DB><shadow:#030303:1> ManilaMC.ᴘʟᴀʏᴡɪᴛʜʙᴀᴏ.ᴄᴏᴍ</shadow></color></b> - <color:#FFFFFF><shadow:#030303:1>1.21.x"
+    line2: "          <b><color:#FFFFFF><shadow:#030303:1>☠</shadow></color> ᴇᴄᴏɴᴏᴍʏ - ᴄᴘᴠᴘ - ᴅɪѕᴄᴏʀᴅ <color:#FFFFFF><shadow:#030303:1>☠</shadow></color></b>"
+    line3: ""
 
 # Status polling is asynchronous and cached; server-list pings never wait for remote servers.
 status:
