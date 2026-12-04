@@ -21,7 +21,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.server.ServerListPingEvent;
+import com.destroystokyo.paper.event.server.PaperServerListPingEvent;
 import org.bukkit.block.Block;
 import org.bukkit.Location;
 import org.bukkit.FluidCollisionMode;
@@ -222,7 +222,7 @@ public final class McTransfer extends JavaPlugin implements TabExecutor, Listene
 
 
     @EventHandler
-    public void onServerListPing(ServerListPingEvent event) {
+    public void onServerListPing(PaperServerListPingEvent event) {
         if (!getConfig().getBoolean("server-list.enabled", true)) return;
         String line1 = getConfig().getString("server-list.motd.line1", "&b&lMANILA MC");
         String line2 = getConfig().getString("server-list.motd.line2", "&fJoin Discord for updates");
