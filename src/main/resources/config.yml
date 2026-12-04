@@ -32,6 +32,9 @@ status:
 # PlaceholderAPI: %mctransfer_<server-key>_players%
 # Up to 5 configured servers. Keep keys short and without underscores.
 menu:
+  # Minimum Java client protocol version that supports native dialogs (1.21.7+).
+  # Older or unknown clients automatically receive the chest GUI.
+  dialog-min-protocol: 772
   dialog-title: "&8Select a Server"
   title: "&8Server Selector"
   paper-name: "&b&lServer Selector"
