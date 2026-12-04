@@ -1,9 +1,9 @@
-# McTransfer 1.1.16
+# McTransfer 1.1.17
 
-Paper plugin for direct native server transfers (no proxy required), server selector GUI, cached destination status polling, PlaceholderAPI placeholders, and a customizable multiplayer server-list MOTD.
+Paper plugin for direct native server transfers (no proxy required), server selector GUI, cached destination status polling, PlaceholderAPI placeholders, and a customizable multiplayer server-list MOTD, including aggregate player counts through Paper's extended ping event.
 
 ## Requirements
-- Paper-compatible server, Java 21.
+- Paper 1.21.11+ (Java 21). Native Java dialogs require a compatible 1.21.7+ client; Bedrock players use the chest GUI through Geyser.
 - PlaceholderAPI is optional and only required for PlaceholderAPI placeholders.
 - Geyser-Spigot or Geyser is optional and used for Bedrock player detection.
 
