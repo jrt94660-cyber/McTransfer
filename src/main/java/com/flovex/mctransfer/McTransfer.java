@@ -227,7 +227,7 @@ public final class McTransfer extends JavaPlugin implements TabExecutor, Listene
         String line1 = getConfig().getString("server-list.motd.line1", "&b&lMANILA MC");
         String line2 = getConfig().getString("server-list.motd.line2", "&fJoin Discord for updates");
         String line3 = getConfig().getString("server-list.motd.line3", "");
-        String combined = applyStatusPlaceholders(line1 + "\\n" + line2 + (line3.isBlank() ? "" : "\\n" + line3));
+        String combined = applyStatusPlaceholders(line1 + "\n" + line2 + (line3.isBlank() ? "" : "\n" + line3));
         combined = combined.replace("<online_players>", String.valueOf(getTotalOnlinePlayers()))
                 .replace("<max_players>", String.valueOf(getTotalMaxPlayers()));
         event.setMotd(renderMotd(combined));
@@ -287,6 +287,7 @@ public final class McTransfer extends JavaPlugin implements TabExecutor, Listene
         String text = result.toString()
                 .replaceAll("(?i)<shadow:[^>]*>", "")
                 .replaceAll("(?i)</shadow>", "")
+                .replaceAll("(?i)</color>", "")
                 .replace("<b>", "§l").replace("</b>", "§r");
         Matcher colors = Pattern.compile("(?i)<color:(#[0-9a-f]{6})>").matcher(text);
         result = new StringBuffer();
